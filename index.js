@@ -6,7 +6,7 @@ const MODULE = 'atelier_theme';
 /* ───────────────────────── defaults ───────────────────────── */
 
 const DEFAULTS = {
-    _v: 3,
+    _v: 4,
     enabled: true,
     mode: 'auto',               // dark | light | auto
     palette: 'orchid',
@@ -63,7 +63,7 @@ const DEFAULTS = {
     glassTop: true,
     floatSend: true,
     tidy: true,
-    shell: true,
+    shell: false,
     customCss: '',
 };
 
@@ -111,7 +111,7 @@ function settings() {
         Object.assign(s, { _v: 2, bannerUser: true, palette: 'orchid', radius: 22, blur: 16, opacity: 86, useCustomAccent: false });
         saveSettingsDebounced();
     }
-    if ((s._v || 0) < 3) s._v = 3;
+    if ((s._v || 0) < 4) { s._v = 4; s.shell = false; saveSettingsDebounced(); }
     return s;
 }
 const save = () => saveSettingsDebounced();
@@ -464,7 +464,7 @@ function buildPanel() {
     ${check('hideMeta', 'Hide message numbers, timers and token counts')}
     ${check('tidy', 'Style panels and reasoning blocks as tidy dropdowns')}
     ${check('glassTop', 'Frosted top bar')}
-    ${check('shell', 'Restyle the whole app (home, tabs, dialogs, buttons, nav bars)')}
+    ${check('shell', 'Light restyle of dialogs, toasts and dropdown sections (experimental)')}
     ${check('floatSend', 'Rounded floating send bar')}
     ${row('Chat width', range('chatWidth', 0, 100, 1, 'vw'))}
     ${row('Space between messages', range('gap', 0, 36, 1, 'px'))}`;
