@@ -6,7 +6,8 @@ const MODULE = 'atelier_theme';
 /* ───────────────────────── defaults ───────────────────────── */
 
 const DEFAULTS = {
-    _v: 4,
+    _v: 5,
+    layoutMode: 'native',       // native | full
     enabled: true,
     mode: 'auto',               // dark | light | auto
     palette: 'orchid',
@@ -111,7 +112,7 @@ function settings() {
         Object.assign(s, { _v: 2, bannerUser: true, palette: 'orchid', radius: 22, blur: 16, opacity: 86, useCustomAccent: false });
         saveSettingsDebounced();
     }
-    if ((s._v || 0) < 4) { s._v = 4; s.shell = false; saveSettingsDebounced(); }
+    if ((s._v || 0) < 5) { s._v = 5; s.shell = false; s.layoutMode = 'native'; saveSettingsDebounced(); }
     return s;
 }
 const save = () => saveSettingsDebounced();
@@ -222,7 +223,7 @@ function colours(s, dark) {
 }
 
 let appliedVars = [];
-const BODY_CLASSES = ['stx-on', 'stx-banner', 'stx-tuck', 'stx-hidemeta', 'stx-glasstop', 'stx-floatsend', 'stx-tidy', 'stx-bodyall', 'stx-shell'];
+const BODY_CLASSES = ['stx-on', 'stx-banner', 'stx-tuck', 'stx-hidemeta', 'stx-glasstop', 'stx-floatsend', 'stx-tidy', 'stx-bodyall', 'stx-shell', 'stx-full'];
 
 function clearTheme() {
     for (const v of appliedVars) document.body.style.removeProperty(v);
@@ -250,18 +251,20 @@ function apply() {
     body.classList.toggle('stx-banner', !!s.banner);
     body.classList.toggle('stx-tuck', !!s.tuck);
     body.classList.toggle('stx-hidemeta', !!s.hideMeta);
-    body.classList.toggle('stx-glasstop', !!s.glassTop);
-    body.classList.toggle('stx-floatsend', !!s.floatSend);
-    body.classList.toggle('stx-tidy', !!s.tidy);
+    const full = s.layoutMode === 'full';
+    body.classList.toggle('stx-full', full);
+    body.classList.toggle('stx-glasstop', full && !!s.glassTop);
+    body.classList.toggle('stx-floatsend', full && !!s.floatSend);
+    body.classList.toggle('stx-tidy', full && !!s.tidy);
     body.classList.toggle('stx-bodyall', !!s.bodyAll);
-    body.classList.toggle('stx-shell', !!s.shell);
+    body.classList.toggle('stx-shell', full && !!s.shell);
     let cc = document.getElementById('stx-custom-css');
     if (!cc) { cc = document.createElement('style'); cc.id = 'stx-custom-css'; document.head.append(cc); }
     if (cc.textContent !== s.customCss) cc.textContent = s.customCss || '';
     body.dataset.stxMode = mode;
     body.dataset.stxCard = s.cardStyle;
     body.dataset.stxAvatar = s.avatarMode;
-    document.getElementById('stx-mode-btn')?.style.removeProperty('display');
+    document.getElementById('stx-mode-btn')?.style.setProperty('display', full ? '' : 'none');
 
     let quote = c.accent;
     if (s.quoteMode === 'custom') quote = s.quoteColor;
@@ -433,6 +436,7 @@ function buildPanel() {
 
     const appearance = `
     ${check('enabled', 'Enable Atelier theme')}
+    ${row('Interface', select('layoutMode', [['native', 'Native: keep the app’s own layout (recommended)'], ['full', 'Atelier: also restyle panels, forms and the send bar']]))}
     ${row('Mode', select('mode', [['auto', 'Match my device'], ['dark', 'Dark'], ['light', 'Light']]))}
     ${row('Palette', select('palette', pal))}
     ${check('useCustomAccent', 'Use my own accent colour')}

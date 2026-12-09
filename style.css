@@ -61,7 +61,7 @@ body.stx-on[data-stx-mode="light"] { color-scheme: light; }
 
 body.stx-on.stx-bodyall { font-family: var(--stx-body-font); }
 body.stx-on.stx-bodyall :is(input, textarea, select, button) { font-family: inherit; }
-body.stx-on * { scrollbar-width: thin; scrollbar-color: var(--stx-accent-line) transparent; }
+body.stx-on.stx-full * { scrollbar-width: thin; scrollbar-color: var(--stx-accent-line) transparent; }
 
 /* ───────── top bar + panels ───────── */
 body.stx-on.stx-glasstop #top-bar {
@@ -69,10 +69,10 @@ body.stx-on.stx-glasstop #top-bar {
     -webkit-backdrop-filter: blur(var(--stx-blur)); backdrop-filter: blur(var(--stx-blur));
     border-bottom: 1px solid var(--stx-border);
 }
-body.stx-on #top-settings-holder .drawer-icon { transition: color .2s, transform .2s; }
-body.stx-on #top-settings-holder .drawer-icon:hover { color: var(--stx-accent); }
+body.stx-on.stx-full #top-settings-holder .drawer-icon { transition: color .2s, transform .2s; }
+body.stx-on.stx-full #top-settings-holder .drawer-icon:hover { color: var(--stx-accent); }
 
-body.stx-on .drawer-content {
+body.stx-on.stx-full .drawer-content {
     background: var(--stx-surface);
     -webkit-backdrop-filter: blur(var(--stx-blur)); backdrop-filter: blur(var(--stx-blur));
     border: 1px solid var(--stx-border);
@@ -80,7 +80,7 @@ body.stx-on .drawer-content {
     box-shadow: 0 18px 50px var(--stx-shadow);
 }
 @media (max-width: 1000px) {
-    body.stx-on .drawer-content { border-radius: 0 0 var(--stx-radius) var(--stx-radius); }
+    body.stx-on.stx-full .drawer-content { border-radius: 0 0 var(--stx-radius) var(--stx-radius); }
 }
 
 /* ───────── dropdown-style sections ───────── */
@@ -106,51 +106,51 @@ body.stx-on.stx-tidy #chat .mes_reasoning_details > summary { padding: 8px 12px;
 body.stx-on.stx-tidy #chat .mes_reasoning_details[open] > summary { border-bottom: 1px solid var(--stx-border); }
 
 /* ───────── form controls ───────── */
-body.stx-on :is(input[type="text"], input[type="number"], input[type="search"], input[type="password"], input[type="url"], textarea, select, .text_pole) {
+body.stx-on.stx-full :is(input[type="text"], input[type="number"], input[type="search"], input[type="password"], input[type="url"], textarea, select, .text_pole) {
     color: var(--stx-text);
     background: var(--stx-ghost);
     border: 1px solid var(--stx-border);
     border-radius: calc(var(--stx-radius) * .55);
     transition: border-color .15s, box-shadow .15s;
 }
-body.stx-on :is(input, textarea, select, .text_pole):focus-visible {
+body.stx-on.stx-full :is(input, textarea, select, .text_pole):focus-visible {
     outline: none;
     border-color: var(--stx-accent-line);
     box-shadow: 0 0 0 3px var(--stx-accent-soft);
 }
-body.stx-on select:not([multiple]) {
+body.stx-on.stx-full select:not([multiple]) {
     -webkit-appearance: none; appearance: none;
     padding-right: 30px;
     background-repeat: no-repeat; background-position: right 11px center; background-size: 12px 8px;
 }
-body.stx-on[data-stx-mode="dark"] select:not([multiple]) {
+body.stx-on.stx-full[data-stx-mode="dark"] select:not([multiple]) {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ffffff' stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-body.stx-on[data-stx-mode="light"] select:not([multiple]) {
+body.stx-on.stx-full[data-stx-mode="light"] select:not([multiple]) {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23222222' stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-body.stx-on option { background: var(--stx-solid); color: var(--stx-text); }
-body.stx-on :is(.select2-selection--single, .select2-selection--multiple) {
+body.stx-on.stx-full option { background: var(--stx-solid); color: var(--stx-text); }
+body.stx-on.stx-full :is(.select2-selection--single, .select2-selection--multiple) {
     background: var(--stx-ghost) !important; border: 1px solid var(--stx-border) !important;
     border-radius: calc(var(--stx-radius) * .55) !important;
 }
-body.stx-on .select2-dropdown {
+body.stx-on.stx-full .select2-dropdown {
     background: var(--stx-solid); border: 1px solid var(--stx-border);
     border-radius: calc(var(--stx-radius) * .7); overflow: hidden;
 }
-body.stx-on .menu_button:hover { background: var(--stx-accent-soft); border-color: var(--stx-accent-line); }
+body.stx-on.stx-full .menu_button:hover { background: var(--stx-accent-soft); border-color: var(--stx-accent-line); }
 body.stx-on[data-stx-mode="light"] pre { background: var(--stx-ghost); }
 
 /* ───────── send bar ───────── */
-body.stx-on #send_form {
+body.stx-on.stx-full #send_form {
     background: var(--stx-surface);
     -webkit-backdrop-filter: blur(var(--stx-blur)); backdrop-filter: blur(var(--stx-blur));
     border: 1px solid var(--stx-border);
     border-radius: calc(var(--stx-radius) * 1.4);
     transition: border-color .2s, box-shadow .2s;
 }
-body.stx-on #send_form:focus-within { border-color: var(--stx-accent-line); box-shadow: 0 0 0 3px var(--stx-accent-soft); }
-body.stx-on #send_textarea { background: transparent; border: 0; box-shadow: none; }
+body.stx-on.stx-full #send_form:focus-within { border-color: var(--stx-accent-line); box-shadow: 0 0 0 3px var(--stx-accent-soft); }
+body.stx-on.stx-full #send_textarea { background: transparent; border: 0; box-shadow: none; }
 body.stx-on.stx-floatsend #form_sheld { padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 
 /* ───────── message cards ───────── */
@@ -267,7 +267,7 @@ body.stx-on.stx-hidemeta #chat .mes :is(.mesIDDisplay, .mes_timer, .tokenCounter
 /* ───────── touch comfort ───────── */
 @media (hover: none) {
     body.stx-on #chat .mes .mes_button { padding: 8px; }
-    body.stx-on .menu_button { min-height: 38px; }
+    body.stx-on.stx-full .menu_button { min-height: 38px; }
 }
 
 /* ═════════ app shell (home, tabs, nav bars, dialogs, buttons) ═════════

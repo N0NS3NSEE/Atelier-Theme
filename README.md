@@ -1,4 +1,4 @@
-# Atelier Theme (SillyTavern extension) v4
+# Atelier Theme (SillyTavern extension) v5
 
 Install: copy this folder to
   SillyTavern/public/scripts/extensions/third-party/st-atelier-theme/
