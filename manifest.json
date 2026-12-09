@@ -1,11 +1,12 @@
 {
-  "display_name": "Atelier Theme",
-  "loading_order": 100,
-  "requires": [],
-  "optional": [],
-  "js": "index.js",
-  "css": "style.css",
-  "author": "you",
-  "version": "1.0.0",
-  "homePage": ""
+	"display_name": "Halcyon Theme",
+	"description": "A sleek, mobile-friendly light + dark UI theme with character banners, custom header fonts, per-character colours and tucked-away controls.",
+	"loading_order": 5,
+	"requires": [],
+	"optional": [],
+	"js": "index.js",
+	"css": "style.css",
+	"author": "You",
+	"version": "1.0.0",
+	"auto_update": false
 }
