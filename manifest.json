@@ -1,1 +1,14 @@
-{"display_name":"Tailor","loading_order":100,"requires":[],"optional":[],"js":"index.js","css":"style.css","author":"Custom","version":"1.0.0","auto_update":false}
+{
+	"display_name": "Halcyon",
+	"description": "A SillyTavern frontend redesign (Alpha) aiming for a modern, coherent, cross-device UI/UX. Includes light and dark modes, avatar banners, custom header fonts, and per-character colors.",
+	"loading_order": 1,
+	"requires": [],
+	"optional": [],
+	"js": "dist/index.js",
+	"css": "dist/style.css",
+	"author": "RivelleDays",
+	"version": "1.2.0",
+	"homePage": "https://github.com/your-github-name/SillyTavern-Halcyon",
+	"license": "AGPL-3.0",
+	"auto_update": false
+}
