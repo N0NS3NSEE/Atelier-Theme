@@ -1,0 +1,110 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, test } from "vitest";
+
+const CSS_PATH = resolve(__dirname, "./mobile-chat-top-bar.css");
+
+function readCss() {
+	return readFileSync(CSS_PATH, "utf8");
+}
+
+function readBlock(css: string, selector: string): string {
+	const pattern = new RegExp(
+		`${selector.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}\\s*\\{(?<body>[^}]*)\\}`,
+		"u",
+	);
+	const match = pattern.exec(css);
+	return match?.groups?.body ?? "";
+}
+
+describe("mobile chat top-bar CSS contracts", () => {
+	test("keeps the shell and top-bar selector contracts addressable", () => {
+		const css = readCss();
+
+		expect(css).toContain("#halcyon-chat-session-shell");
+		expect(css).toContain("#halcyon-chat-top-bar-host");
+		expect(css).toContain("--halcyon-chat-top-bar-block-size");
+		expect(css).toContain(".halcyon-chat-top-bar");
+		expect(css).toContain(".halcyon-chat-top-bar__halcyon-main-trigger");
+		expect(css).toContain(
+			".halcyon-chat-top-bar__halcyon-main-trigger-icon",
+		);
+		expect(css).toContain(".halcyon-chat-top-bar__actions");
+		expect(css).toContain(".halcyon-chat-top-bar__action");
+		expect(css).toContain(".halcyon-chat-top-bar__action-icon");
+		expect(css).toContain(".halcyon-chat-top-bar__identity");
+		expect(css).toContain(".halcyon-chat-top-bar__avatar-frame");
+		expect(css).toContain(".halcyon-chat-top-bar__avatar");
+		expect(css).toContain(".halcyon-chat-top-bar__avatar-image");
+		expect(css).toContain("--halcyon-chat-top-bar-avatar-size:");
+		expect(css).toContain("var(--halcyon-avatar-size-min)");
+		expect(css).toContain("var(--halcyon-avatar-size-mobile-top-bar)");
+		expect(css).toContain(
+			".halcyon-chat-top-bar__avatar.halcyon-chat-avatar--collage",
+		);
+		expect(css).toContain(".halcyon-chat-top-bar__name");
+	});
+
+	test("keeps wrapped #sheld owned by the top-bar shell layout contract", () => {
+		const css = readCss();
+		const block = readBlock(css, "& #halcyon-chat-session-shell > #sheld");
+
+		expect(block).not.toBe("");
+		expect(block).toContain("position:");
+		expect(block).toContain("top:");
+		expect(block).toContain("left:");
+		expect(block).toContain("right:");
+		expect(block).toContain("margin:");
+		expect(block).toContain("flex:");
+		expect(block).toContain("height:");
+		expect(block).toContain("max-height:");
+		expect(block).toContain("min-height:");
+		expect(block).toContain("width:");
+	});
+
+	test("hides native SillyTavern top bars only under Halcyon mobile layout", () => {
+		const css = readCss();
+
+		expect(css).toContain("body.halcyon-mobile-layout {");
+		expect(css).toContain("& #top-bar");
+		expect(css).toContain("& #top-settings-holder");
+		expect(css).toContain("& #halcyon-chat-session-shell > #sheld");
+	});
+
+	test("keeps the top glass overlay masked so blur fades out with the surface", () => {
+		const css = readCss();
+		const overlayBlock = readBlock(
+			css,
+			"#halcyon-chat-top-bar-host::before",
+		);
+
+		expect(overlayBlock).not.toBe("");
+		expect(overlayBlock).toContain("-webkit-mask-image:");
+		expect(overlayBlock).toContain("mask-image:");
+	});
+
+	test("keeps the enabled back button cursor affordance explicit", () => {
+		const css = readCss();
+
+		expect(css).toMatch(
+			/\.halcyon-chat-top-bar__halcyon-main-trigger(?::enabled)?\s*\{[^}]*cursor:\s*pointer;/u,
+		);
+	});
+
+	test("keeps identity name constrained to a single ellipsized line", () => {
+		const css = readCss();
+		const identityBlock = readBlock(css, ".halcyon-chat-top-bar__identity");
+		const nameBlock = readBlock(css, ".halcyon-chat-top-bar__name");
+
+		expect(identityBlock).toContain("width:");
+		expect(identityBlock).toContain("max-width:");
+		expect(identityBlock).toContain("min-width: 0;");
+		expect(nameBlock).toContain("display: block;");
+		expect(nameBlock).toContain("width: 100%;");
+		expect(nameBlock).toContain("max-width: 100%;");
+		expect(nameBlock).toContain("min-width: 0;");
+		expect(nameBlock).toContain("overflow: hidden;");
+		expect(nameBlock).toContain("text-overflow: ellipsis;");
+		expect(nameBlock).toContain("white-space: nowrap;");
+	});
+});
