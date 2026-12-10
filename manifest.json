@@ -7,7 +7,7 @@
 	"js": "dist/index.js",
 	"css": "dist/style.css",
 	"author": "RivelleDays",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"homePage": "https://github.com/your-github-name/SillyTavern-Halcyon",
 	"license": "AGPL-3.0",
 	"auto_update": false
