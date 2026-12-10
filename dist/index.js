@@ -1,4 +1,129 @@
-(()=>{"use strict";var e,t,n={613(e,t,n){
+/* Customise-everything add-on (added 2026) */
+;(() => {
+const ctx=()=>SillyTavern.getContext();
+let d;
+const store=()=>{const e=ctx().extensionSettings; e.halcyon??={}; return e.halcyon;};
+const save=()=>ctx().saveSettingsDebounced();
+const mode=()=>document.body.dataset.halcyonColorMode||'dark';
+const blank=()=>({fab:false,css:'',rules:{all:{},dark:{},light:{}},vars:{dark:{},light:{}}});
+const safe=v=>String(v).replace(/[{}<>;]/g,'');
+function el(tag,props={},...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;}
+const btn=(text,fn)=>el('button',{type:'button',className:'menu_button',textContent:text,onclick:fn});
+const row=(label,input)=>el('label',{className:'hx-row'},el('span',{textContent:label}),input);
+const sec=(title,...kids)=>el('details',{},el('summary',{textContent:title}),...kids);
+function hex(v){const c=document.createElement('canvas').getContext('2d');c.fillStyle=v;c.fillRect(0,0,1,1);return '#'+[...c.getImageData(0,0,1,1).data].slice(0,3).map(n=>n.toString(16).padStart(2,'0')).join('');}
+function apply(){
+ let s=document.getElementById('hx-style');
+ if(!s){s=el('style',{id:'hx-style'});document.head.append(s);}
+ const block=(sel,props)=>`${sel}{${Object.entries(props).map(([k,v])=>`${k}:${safe(v)}!important`).join(';')}}`;
+ let css='';
+ const v=d.vars[mode()];
+ if(Object.keys(v).length) css+=block('html body,html body *',v);
+ for(const set of [d.rules.all,d.rules[mode()]]) for(const [sel,p] of Object.entries(set)) css+=block(sel,p);
+ s.textContent=css+d.css;
+ const fab=document.getElementById('hx-fab'); if(fab) fab.hidden=!d.fab;
+}
+const commit=()=>{save();apply();};
+
+/* tap-to-edit */
+let picking=false,target=null,onlyOne=false;
+function selectorFor(node,exact){
+ const parts=[];
+ for(let n=node;n&&n!==document.body&&parts.length<(exact?8:3);n=n.parentElement){
+  if(n.id){parts.unshift('#'+CSS.escape(n.id));break;}
+  let p=n.tagName.toLowerCase()+[...n.classList].filter(c=>!/^(open|active|selected|last_mes|hover|focus)/.test(c)).slice(0,3).map(c=>'.'+CSS.escape(c)).join('');
+  if(n.hasAttribute('is_user'))p+=`[is_user="${n.getAttribute('is_user')}"]`;
+  if(exact&&n.parentElement)p+=`:nth-child(${[...n.parentElement.children].indexOf(n)+1})`;
+  parts.unshift(p);
+ }
+ return 'html body '+parts.join(' > ');
+}
+// label, property, type, unit
+const PROPS=[['Text colour','color','color'],['Background colour','background-color','color'],['Border colour','border-color','color'],['Icon fill','fill','color'],
+ ['Font (installed or Google name)','font-family','font'],['Text size','font-size','num','px'],['Text weight','font-weight','num',''],['Letter spacing','letter-spacing','num','px'],['Line height','line-height','num',''],
+ ['Border width','border-width','num','px'],['Border style','border-style','text'],['Corner roundness','border-radius','num','px'],['Padding','padding','text'],['Margin','margin','text'],['Gap','gap','num','px'],
+ ['Width','width','text'],['Height','height','text'],['Opacity (0 to 1)','opacity','num',''],['Shadow','box-shadow','text'],['Background image or gradient','background-image','text'],['Blur behind','backdrop-filter','text'],['Move (x y)','translate','text']];
+function bucket(type){return type==='color'?d.rules[mode()]:d.rules.all;}
+function put(prop,type,value){
+ const sel=selectorFor(target,onlyOne), b=bucket(type);
+ b[sel]??={};
+ if(value==='') delete b[sel][prop]; else b[sel][prop]=value;
+ if(!Object.keys(b[sel]).length) delete b[sel];
+ commit();
+}
+function loadFont(name){const id='hx-font-'+name.replace(/\W/g,'');if(!document.getElementById(id))document.head.append(el('link',{id,rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family='+encodeURIComponent(name)}));}
+function editor(){
+ const p=document.getElementById('hx-panel'); p.textContent=''; p.hidden=false;
+ const now=getComputedStyle(target), sel=selectorFor(target,onlyOne);
+ const one=el('input',{type:'checkbox',checked:onlyOne,onchange:e=>{onlyOne=e.target.checked;editor();}});
+ p.append(el('b',{textContent:`${target.tagName.toLowerCase()} ${(target.textContent||'').trim().slice(0,30)}`}),
+  btn('Close',()=>{p.hidden=true;}),btn('Select parent',()=>{if(target.parentElement&&target.parentElement!==document.body){target=target.parentElement;editor();}}),
+  row('Only this exact one',one),
+  btn('Hide it',()=>put('display','text','none')),
+  btn('Undo all changes here',()=>{for(const b of Object.values(d.rules))delete b[sel];commit();editor();}));
+ for(const [label,prop,type,unit] of PROPS){
+  const set=bucket(type)[sel]?.[prop]||'';
+  let i;
+  if(type==='color') i=el('input',{type:'color',value:set?hex(set):hex(now.getPropertyValue(prop)||'#000'),oninput:e=>put(prop,type,e.target.value)});
+  else i=el('input',{type:type==='num'?'number':'text',step:'any',className:'text_pole',value:type==='num'?parseFloat(set)||(set==='0'?0:''):set.replace(/"/g,''),placeholder:now.getPropertyValue(prop).slice(0,30),
+   onchange:e=>{let v=e.target.value.trim();if(type==='font'&&v){loadFont(v);d.fonts=[...new Set([...(d.fonts||[]),v])];v=`"${v.replace(/"/g,'')}"`;}else if(v&&type==='num')v+=unit;put(prop,type,v);}});
+  p.append(row(label,i));
+ }
+}
+function startPick(){picking=true;document.getElementById('hx-panel').hidden=true;toastr.info('Tap anything to edit it');}
+function intercept(e){
+ if(!picking||e.target.closest?.('#hx-panel,#hx-fab,#toast-container'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.type==='click'){picking=false;target=e.target.closest('svg')||e.target;editor();}
+}
+
+/* settings drawer */
+function colourVars(){
+ const names=new Set();
+ const walk=rules=>{for(const r of rules){if(r.style)for(const n of r.style)if(n.startsWith('--')&&!n.startsWith('--tw'))names.add(n);if(r.cssRules)walk(r.cssRules);}};
+ for(const s of document.styleSheets){try{walk(s.cssRules);}catch{}}
+ const scope=getComputedStyle(document.getElementById('halcyon-root')||document.body);
+ return [...names].sort().map(n=>[n,(scope.getPropertyValue(n)||getComputedStyle(document.body).getPropertyValue(n)).trim()]).filter(([,v])=>v&&CSS.supports('color',v));
+}
+function halcyonOptions(){
+ const a=store().themeAppearance??={};
+ const set=(k,v)=>{a[k]=v;save();dispatchEvent(new CustomEvent('halcyon:theme-appearance-changed'));setTimeout(apply,50);};
+ const input=(label,k,type,extra={})=>row(label,el('input',{type,className:type==='text'?'text_pole':'',value:a[k]??'',...extra,onchange:e=>set(k,type==='checkbox'?e.target.checked:type==='range'?+e.target.value:e.target.value),...(type==='checkbox'?{checked:a[k]??extra.def}:{})}));
+ const pick=(label,k,opts)=>{const s=el('select',{className:'text_pole',onchange:e=>set(k,e.target.value)},...opts.map(o=>el('option',{value:o,textContent:o})));s.value=a[k]??opts[0];return row(label,s);};
+ const range=(label,k,min,max,def,step=1)=>input(label,k,'range',{min,max,step,value:a[k]??def});
+ return [pick('Colour mode','colorMode',['dark','light','auto']),input('Accent','accentColor','color'),input('Your colour','userColor','color'),
+  input('Banners','bannerEnabled','checkbox',{def:true}),input('Banners on your messages','bannerUserMessages','checkbox',{def:false}),
+  range('Banner height','bannerHeight',80,260,140,5),range('Banner focus','bannerFocus',0,100,30),range('Banner shade','bannerShade',0,80,25),range('Banner blur','bannerBlur',0,20,0),
+  input('Header font name','headerFont','text'),input('Header font link','headerFontUrl','text'),range('Header size','headerSize',16,64,32),range('Header weight','headerWeight',300,900,600,100),range('Header spacing','headerTracking',-2,8,0,.5),
+  input('Header italic','headerItalic','checkbox',{def:true}),pick('Header case','headerCase',['none','uppercase','lowercase','capitalize']),pick('Header colour from','headerColor',['character','text','accent']),pick('Dialogue colour from','dialogueColor',['character','accent','text'])];
+}
+function render(){
+ const root=document.getElementById('hx-body');root.textContent='';
+ const vars=sec('Every theme colour');
+ vars.ontoggle=()=>{if(!vars.open||vars.children.length>1)return;vars.append(el('small',{textContent:`Editing ${mode()} mode`}),...colourVars().map(([n,v])=>row(n.slice(2).replace(/-/g,' '),el('input',{type:'color',value:hex(d.vars[mode()][n]||v),oninput:e=>{d.vars[mode()][n]=e.target.value;commit();}}))));};
+ const css=el('textarea',{className:'text_pole',rows:6,value:d.css,onchange:e=>{d.css=e.target.value;commit();}});
+ const box=el('textarea',{className:'text_pole',rows:4,placeholder:'Backup text appears here, or paste one in'});
+ root.append(
+  btn('Tap-to-edit anything',()=>{d.fab=true;commit();startPick();}),
+  row('Show floating edit button',el('input',{type:'checkbox',checked:d.fab,onchange:e=>{d.fab=e.target.checked;commit();}})),
+  sec('Theme, banners and fonts',...halcyonOptions()),vars,sec('Custom CSS',css),
+  sec('Backup and reset',btn('Show as text',()=>{box.value=JSON.stringify({custom:d,themeAppearance:store().themeAppearance});box.select();}),
+   btn('Load from text',()=>{try{const j=JSON.parse(box.value);d=store().custom={...blank(),...j.custom};store().themeAppearance=j.themeAppearance;commit();dispatchEvent(new CustomEvent('halcyon:theme-appearance-changed'));render();}catch{toastr.error('That is not a valid backup');}}),box,
+   btn('Undo all tap edits and colours',()=>{if(confirm('Reset your custom edits?')){d=store().custom=blank();commit();render();}})));
+}
+jQuery(()=>{
+ d=store().custom=Object.assign(blank(),store().custom);
+ (d.fonts||[]).forEach(loadFont);
+ const host=document.getElementById('extensions_settings2')||document.getElementById('extensions_settings');
+ host.insertAdjacentHTML('beforeend','<div class="inline-drawer" id="hx-settings"><div class="inline-drawer-toggle inline-drawer-header"><b>Halcyon Theme Settings</b><div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div></div><div class="inline-drawer-content" id="hx-body"></div></div>');
+ document.body.append(el('button',{id:'hx-fab',type:'button',textContent:'✎',title:'Edit an element',onclick:startPick}),el('div',{id:'hx-panel',hidden:true}));
+ for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchend','click'])window.addEventListener(t,intercept,{capture:true,passive:false});
+ render();apply();
+ new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['data-halcyon-color-mode']});
+});
+})();
+
+;(()=>{"use strict";var e,t,n={613(e,t,n){
 /**
  * @license React
  * react-dom.production.min.js
